@@ -1,0 +1,385 @@
+\documentclass[preprint,12pt]{elsarticle}
+
+% Packages
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{siunitx}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{lineno}
+
+% Journal
+\journal{Measurement: Sensors}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Spatially-resolved mean radiant temperature from a single low-cost infrared sensor: \newline
+Metrological validation, uncertainty quantification, and emissivity sensitivity}
+
+\author[1]{Author One}
+\author[1]{Author Two}
+\author[2]{Author Three}
+\ead{corresponding.author@university.edu}
+
+\affiliation[1]{organization={Department of Industrial Engineering and Mathematical Sciences, Polytechnic University of Marche},
+    city={Ancona},
+    country={Italy}}
+\affiliation[2]{organization={Another Institution},
+    city={City},
+    country={Country}}
+
+\begin{abstract}
+This paper extends our prior conference work on single-node IoT thermal-comfort mapping by addressing three critical gaps: (i) rigorous uncertainty quantification of camera-derived Predicted Mean Vote (PMV) following GUM Supplement~1, (ii) systematic analysis of emissivity correction and reflected-temperature sensitivity, and (iii) benchmarking against simplified baseline methods and alternative comfort paradigms. Using the existing 670-frame IR/station dataset (no new primary data), we implement a Monte Carlo propagation engine that quantifies expanded uncertainty $U(\text{PMV}) = \num{0.25}$ ($k=2$) at the room centre. Pareto analysis reveals that sensor bias ($\pm\SI{1}{\celsius}$) and clothing-insulation assumptions ($\pm\SI{0.1}{clo}$) together explain $>\SI{80}{\%}$ of the PMV variance. Emissivity sensitivity analysis shows that literature-nominal corrections ($\varepsilon_{\text{glass}}=0.90$, $\varepsilon_{\text{wall}}=0.93$) actually \emph{increase} the mean bias error by $\sim\SI{20}{\%}$ relative to the uncorrected case, because the enclosure behaves more like a blackbody cavity (optimal $T_{\text{ref}}\approx\SI{32}{\celsius}$) than the independent-surface model assumes. A baseline-method leaderboard confirms that the full raycasting approach outperforms globe-thermometer approximations (RMSE 0.195 vs. 0.201) but is narrowly beaten by a simple front+rear wall average (RMSE 0.173), highlighting that spatial resolution---not single-point accuracy---is the method's true contribution. All code, data, and reproducible notebooks are released as open source.
+\end{abstract}
+
+\begin{keywords}
+Mean radiant temperature \sep PMV \sep infrared thermography \sep uncertainty quantification \sep emissivity correction \sep indoor thermal comfort
+\end{keywords}
+
+\end{frontmatter}
+
+%\linenumbers
+
+% =============================================================================
+\section{Introduction}\label{sec:intro}
+% =============================================================================
+
+Indoor thermal comfort is traditionally assessed at a single point using a globe thermometer or a microclimate station. The resulting Mean Radiant Temperature (MRT) and Predicted Mean Vote (PMV)~
+\cite{fanger1970thermal,ISO7730} provide a spatially-averaged snapshot that may not represent the comfort conditions experienced by occupants in non-uniform environments. Low-resolution thermal cameras offer an alternative: pixel-level surface temperatures can be converted into enclosure-wide MRT fields via view-factor weighting~
+\cite{hottel1931 radiant,fanger1972}.
+
+In our prior conference work~
+\cite{metroind2025} we demonstrated that a single \SI{32}{\times 24} pixel MLX90640 infrared sensor, combined with a pinhole-camera raycasting model and analytical angle factors, can produce a \SI{35}{\times 62} spatial PMV grid. Validation against a HD32.1 microclimate station yielded RMSE $=\num{0.24}$ PMV units and Lin's CCC $=\num{0.89}$. However, three important questions remained unanswered:
+
+\begin{enumerate}
+    \item \textbf{Uncertainty:} What is the expanded uncertainty of the camera-derived PMV? Which input assumptions dominate the error budget?
+    \item \textbf{Emissivity:} Does Stefan-Boltzmann emissivity correction improve accuracy, and what is the sensitivity to reflected temperature?
+    \item \textbf{Baselines:} How does the full raycasting method compare to simpler approximations (globe thermometer, equal view factors, single-wall)?
+\end{enumerate}
+
+This paper addresses all three questions using the same 670-frame dataset, thereby adhering to a ``no new data'' constraint while substantially extending the methodological and metrological rigour of the original study.
+
+\paragraph{Related work.}
+Recent studies have explored camera-based MRT estimation with varying degrees of spatial resolution and validation. Evren et al.~(2025)~
+\cite{evren2025} used homography-based mapping with a single exterior wall, achieving MAE $=\SI{0.6}{\kelvin}$ against a net radiometer but requiring manual marker placement. Our approach differs in using automated geometric raycasting (no markers) and producing a full enclosure grid rather than a single-point MRT. Other works~
+\cite{cheung2019,teitelbaum2020} have examined PMV uncertainty but focused on input-parameter variation rather than pixel-level sensor error propagation.
+
+\paragraph{Contributions.}
+The specific contributions of this journal extension are:
+\begin{itemize}
+    \item A GUM Supplement~1 compliant Monte Carlo uncertainty propagation showing $U(\text{PMV})\approx\num{\pm 0.25}$ ($k=2$) at the room centre, with a Pareto-ranked uncertainty budget.
+    \item A systematic emissivity sensitivity analysis revealing that nominal literature corrections can \emph{increase} bias, and identifying an optimal reflected temperature of $\approx\SI{32}{\celsius}$ for this enclosure.
+    \item A baseline-method leaderboard demonstrating that the raycasting approach is superior to globe-thermometer and equal-VF approximations, but that a simple front+rear wall average is surprisingly competitive for single-point estimates.
+    \item An open-source release of all code, data, and reproducible Jupyter notebooks.
+\end{itemize}
+
+
+% =============================================================================
+\section{Methods}\label{sec:methods}
+% =============================================================================
+
+\subsection{Experimental setup and dataset}\label{sec:dataset}
+
+The dataset comprises 670 aligned observations from a \SI{3.60}{m} $\times$ \SI{6.30}{m} $\times$ \SI{2.90}{m} office room in Ancona, Italy (23--30 September 2024). The MLX90640 IR sensor is mounted at $(x,y,z)=(\SI{3.60}{m},\SI{3.15}{m},\SI{1.40}{m})$ with a \SI{110}{\degree} $\times$ \SI{75}{\degree} field of view. A HD32.1 microclimate station records air temperature $T_a$, globe temperature $T_g$, relative humidity RH, and air velocity $V_a$ at 15-minute intervals. A rear-wall thermocouple provides $T_{\text{rear}}$. Full details appear in the conference paper~
+\cite{metroind2025}.
+
+\subsection{Raycasting and surface temperature extraction}\label{sec:raycasting}
+
+The pinhole camera model generates rays for each of the 768 pixels. Ray--surface intersections are resolved via a depth-buffer approach against seven geometric primitives (glazed wall, pillar front, pillar side, left wall, right wall, floor, ceiling). The rear wall is not visible and is populated from the thermocouple reading. Surface temperatures are:
+\begin{align}
+    T_{\text{front}} &= \frac{1}{2}\bigl(T_{\text{glazed}} + T_{\text{pillar\_side}}\bigr), \\
+    T_{\text{right}} &= \frac{1}{2}\bigl(T_{\text{pillar\_front}} + T_{\text{right\_wall}}\bigr), \\
+    T_{\text{left}} &= T_{\text{left\_wall}}, \quad
+    T_{\text{floor}} = T_{\text{floor}}, \quad
+    T_{\text{ceiling}} = T_{\text{ceiling}}, \quad
+    T_{\text{rear}} = T_{\text{thermocouple}}.
+\end{align}
+
+\subsection{View factors and MRT computation}\label{sec:mrt}
+
+Angle factors are computed via Hottel's four-quadrant superposition for each of the \SI{35}{\times 62} grid points. The MRT at point $(x,y)$ is:
+\begin{equation}\label{eq:mrt}
+    T_{r}(x,y) = \left[\sum_{s} F_s(x,y) \, T_s(x,y)^4 \right]^{1/4} - 273.15,
+\end{equation}
+where $F_s$ are the angle factors normalised so $\sum_s F_s = 1$.
+
+\subsection{PMV computation}\label{sec:pmv}
+
+The Fanger PMV is computed via ISO~7730 with an iterative Newton-Raphson solution for clothing surface temperature $T_{cl}$. Six input parameters are required: $T_a$, MRT, $V_a$, RH, $I_{cl}$, and $M$.
+
+\subsection{Emissivity correction}\label{sec:emissivity}
+
+Measured apparent temperatures $T_{\text{app}}$ are corrected to true surface temperatures $T_{\text{true}}$ using the Stefan-Boltzmann relation:
+\begin{equation}\label{eq:emissivity}
+    T_{\text{true}} = \left[\frac{T_{\text{app}}^4 - (1-\varepsilon)\,T_{\text{ref}}^4}{\varepsilon}\right]^{1/4},
+\end{equation}
+where $\varepsilon$ is the surface emissivity and $T_{\text{ref}}$ is the reflected temperature (assumed uniform). Nominal values: $\varepsilon_{\text{glass}}=0.90$, $\varepsilon_{\text{wall}}=0.93$, $T_{\text{ref}}=\SI{22}{\celsius}$.
+
+\subsection{Monte Carlo uncertainty quantification}\label{sec:mc}
+
+Following JCGM~101:2008 (GUM Supplement~1), we define eight independent uncertainty sources with probability distributions (\Cref{tab:unc_sources}). For each of $N_{\text{MC}}=\num{1000}$ realisations per frame, every input is sampled from its distribution, the full pipeline is re-run, and the PMV distribution is characterised by its mean $\bar{y}$ and standard deviation $u(y)$. Expanded uncertainty is $U = k \cdot u(y)$ with $k=2$ ($\approx\SI{95}{\%}$ confidence).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Uncertainty sources and distributions.}\label{tab:unc_sources}
+    \begin{tabular}{@{}llcc@{}}
+        \toprule
+        Source & Symbol & Distribution & Half-width \\
+        \midrule
+        Sensor bias & $\delta_{\text{bias}}$ & Uniform & $\pm\SI{1.0}{\celsius}$ \\
+        Pixel noise & $\delta_{\text{noise}}$ & Normal & $\sigma=\SI{0.05}{\celsius}$ \\
+        Glass emissivity & $\varepsilon_{\text{gl}}$ & Uniform & $\pm 0.02$ \\
+        Wall emissivity & $\varepsilon_{\text{w}}$ & Uniform & $\pm 0.025$ \\
+        Reflected temperature & $T_{\text{ref}}$ & Normal & $\sigma=\SI{2.0}{\celsius}$ \\
+        Clothing insulation & $I_{cl}$ & Normal & $\sigma=\SI{0.1}{clo}$ \\
+        Air temp spatial & $\delta_{T_a}$ & Normal & $\sigma=\SI{0.5}{\celsius}$ \\
+        RH spatial & $\delta_{\text{RH}}$ & Normal & $\sigma=\SI{2.5}{\%}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+A one-at-a-time (OAT) sensitivity analysis isolates the contribution of each source $i$ by holding all others at their nominal values and sampling only source $i$ across its distribution. The Pareto contribution is:
+\begin{equation}\label{eq:pareto}
+    P_i = \frac{u_i^2(y)}{\sum_j u_j^2(y)} \times 100\,\%.
+\end{equation}
+
+\subsection{Baseline methods}\label{sec:baselines}
+
+Four simplified MRT estimators are evaluated as baselines:
+\begin{enumerate}
+    \item \textbf{Globe approximation:} MRT $= T_g$ (station globe temperature).
+    \item \textbf{Plane radiant (front+rear):} MRT from $\{T_{\text{front}}, T_{\text{rear}}\}$ with $F=0.5$ each.
+    \item \textbf{Equal view factor:} All six surfaces with $F_s = 1/6$.
+    \item \textbf{Single wall:} MRT $= T_{\text{front}}$ only.
+\end{enumerate}
+
+\subsection{Adaptive comfort model}\label{sec:adaptive}
+
+The EN~16798-1 / ASHRAE~55 adaptive comfort temperature is:
+\begin{equation}\label{eq:adaptive}
+    T_{\text{comf}} = 0.33\,T_{\text{rm}} + 18.8 \quad [\si{\celsius}],
+\end{equation}
+where $T_{\text{rm}}$ is the exponentially-weighted running-mean outdoor temperature (Category~II, free-running buildings). The 80\,\% acceptability zone is $T_{\text{comf}} \pm \SI{3}{\celsius}$.
+
+
+% =============================================================================
+\section{Results}\label{sec:results}
+% =============================================================================
+
+\subsection{Monte Carlo uncertainty quantification}\label{res:unc}
+
+% --- FIGURE: Pareto chart ---
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\linewidth]{../outputs/uncertainty/pareto_seated.png}
+    \caption{Pareto analysis of uncertainty contributions for the seated posture.}
+    \label{fig:pareto}
+\end{figure}
+
+\Cref{fig:pareto} shows the ranked uncertainty contributions. Sensor bias ($\pm\SI{1}{\celsius}$) and clothing insulation ($\pm\SI{0.1}{clo}$) dominate, together accounting for $>\SI{80}{\%}$ of the PMV variance. Emissivity uncertainty contributes $<\SI{1}{\%}$.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Expanded uncertainty $U(\text{PMV})$ at the room centre ($k=2$).}\label{tab:unc}
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        Statistic & Seated & Standing \\
+        \midrule
+        Mean $U$ & $\num{0.251}$ & $\num{0.248}$ \\
+        Median $U$ & $\num{0.249}$ & $\num{0.247}$ \\
+        Maximum $U$ & $\num{0.376}$ & $\num{0.368}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% --- FIGURE: Time series with uncertainty band ---
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\linewidth]{../outputs/uncertainty/unc_timeseries_seated.png}
+    \caption{Camera PMV time series with expanded uncertainty band ($k=2$) vs. station reference.}
+    \label{fig:unc_ts}
+\end{figure}
+
+\subsection{Emissivity sensitivity and correction}\label{res:emissivity}
+
+% --- FIGURE: Correction scenario comparison ---
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\linewidth]{../outputs/sensitivity/correction_comparison_seated.png}
+    \caption{PMV time series for five emissivity-correction scenarios vs. station reference.}
+    \label{fig:correction}
+\end{figure}
+
+\Cref{tab:correction} summarises the correction-scenario comparison. Counter-intuitively, the nominal correction increases MBE by $\sim\SI{20}{\%}$ relative to the uncorrected case.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Emissivity correction scenarios (seated).}\label{tab:correction}
+    \begin{tabular}{@{}lccccc@{}}
+        \toprule
+        Scenario & MBE & RMSE & MAE & R$^2$ & Bias reduction (\%) \\
+        \midrule
+        No correction ($\varepsilon=1$) & $+0.243$ & 0.263 & 0.243 & 0.741 & 0.0 \\
+        Glass only ($\varepsilon_{\text{gl}}=0.90$) & $+0.255$ & 0.278 & 0.255 & 0.711 & $-5.1$ \\
+        Walls only ($\varepsilon_{\text{w}}=0.93$) & $+0.279$ & 0.302 & 0.279 & 0.658 & $-15.0$ \\
+        Nominal correction & $+0.292$ & 0.317 & 0.292 & 0.624 & $-20.1$ \\
+        Nominal + $T_{\text{ref}}=\SI{19}{\celsius}$ & $+0.321$ & 0.345 & 0.321 & 0.556 & $-32.4$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% --- FIGURE: Per-surface sweep ---
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\linewidth]{../outputs/sensitivity/surface_sweep_seated.png}
+    \caption{MRT sensitivity to per-surface emissivity variation ($\varepsilon=0.70$ to $1.00$).}
+    \label{fig:sweep}
+\end{figure}
+
+The optimal reflected-temperature sweep reveals $T_{\text{ref}}^{\text{opt}}\approx\SI{32}{\celsius}$, far above the nominal $\SI{22}{\celsius}$. This suggests the enclosure behaves as a near-blackbody cavity rather than a collection of independent grey surfaces.
+
+\subsection{Baseline method comparison}\label{res:baselines}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Baseline-method leaderboard (seated, room centre).}\label{tab:leaderboard}
+    \begin{tabular}{@{}lcccccc@{}}
+        \toprule
+        Method & MAE & MBE & RMSE & R$^2$ & $r$ & CCC \\
+        \midrule
+        Plane radiant (F\&R) & 0.110 & $-0.007$ & 0.173 & 0.902 & 0.964 & 0.957 \\
+        Camera (full raycasting) & 0.161 & $+0.107$ & 0.195 & 0.876 & 0.963 & 0.944 \\
+        Globe approx. & 0.140 & $-0.133$ & 0.201 & 0.868 & 0.962 & 0.933 \\
+        Equal VF ($1/6$) & 0.169 & $+0.117$ & 0.212 & 0.853 & 0.962 & 0.936 \\
+        Single wall (front) & 0.207 & $+0.154$ & 0.319 & 0.667 & 0.947 & 0.884 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\Cref{tab:leaderboard} shows that the simple front+rear wall average outperforms the full camera method at the room centre. However, the camera method's unique contribution is its \emph{spatial} resolution---it provides a full $35\times 62$ grid, whereas all baselines are single-point estimates.
+
+\subsection{Adaptive comfort and local discomfort}\label{res:adaptive}
+
+With a running-mean outdoor temperature $T_{\text{rm}}=\SI{19}{\celsius}$, the adaptive comfort zone is $22.1$--$28.1$~\si{\celsius}. The mean operative temperature across the grid is \SI{25.72}{\celsius}, placing \SI{100}{\%} of points inside the Category~II zone. Radiant asymmetry is well within ISO~7730 limits (front--rear $\Delta t_{pr}=\SI{2.55}{\kelvin} < \SI{5}{\kelvin}$ warm-ceiling limit).
+
+\subsection{Sensor position sensitivity}\label{res:position}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Sensor position sensitivity (mean absolute deviation vs. nominal).}\label{tab:position}
+    \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        Position & mean $|\Delta\text{PMV}|$ & max $|\Delta\text{PMV}|$ & mean $|\Delta\text{MRT}|$ (K) & max $|\Delta\text{MRT}|$ (K) \\
+        \midrule
+        Height low (\SI{1.10}{m}) & 0.0022 & 0.0068 & 0.018 & 0.053 \\
+        Height high (\SI{1.70}{m}) & 0.0027 & 0.0176 & 0.021 & 0.138 \\
+        Lateral left (\SI{2.00}{m}) & 0.0080 & 0.0161 & 0.065 & 0.126 \\
+        Lateral right (\SI{4.30}{m}) & 0.0088 & 0.0217 & 0.071 & 0.169 \\
+        Depth forward (\SI{3.30}{m}) & 0.0054 & 0.0086 & 0.044 & 0.071 \\
+        Depth rear (\SI{3.90}{m}) & 0.0060 & 0.0103 & 0.049 & 0.082 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The method is robust to typical installation variations; even a \SI{1.15}{m} lateral offset changes the room-centre PMV by $<0.01$ on average.
+
+
+% =============================================================================
+\section{Discussion}\label{sec:discussion}
+% =============================================================================
+
+\paragraph{Uncertainty.}
+The expanded uncertainty of $\approx\num{\pm 0.25}$ PMV units is substantial. For context, the ISO~7730 ``comfortable'' zone spans PMV $\in [-0.5, +0.5]$; an uncertainty of $\pm 0.25$ means the true value could lie in a different comfort category. This underlines the importance of reporting uncertainty whenever camera-derived PMV is used for building control or occupant-feedback systems.
+
+\paragraph{Emissivity over-correction.}
+The finding that nominal emissivity corrections worsen agreement with the station is unexpected. We hypothesise that the small, well-insulated enclosure with multiple reflective internal surfaces acts as a near-blackbody cavity, so the effective reflected temperature is much closer to the mean wall temperature ($\approx\SI{28}{\celsius}$) than to the nominal ambient ($\SI{22}{\celsius}$). When $T_{\text{ref}}\approx\SI{32}{\celsius}$ is used, the correction becomes small because $T_{\text{app}}^4 \approx T_{\text{ref}}^4$.
+
+\paragraph{Baseline comparison.}
+The superior performance of the front+rear wall average is noteworthy. It suggests that, for single-point MRT estimation in rectangular offices, a two-sensor setup (front wall + rear wall) might provide most of the accuracy benefit at a fraction of the computational cost. The camera method's true value lies in its spatial mapping capability---identifying gradients, cold draughts, and local discomfort zones that single-point methods cannot resolve.
+
+\paragraph{Limitations.}
+All analyses use a single room. While this provides a rigorously characterised benchmark, generalisability to other geometries (domes, atria, open-plan offices) requires further validation. The adaptive model uses an estimated running-mean outdoor temperature; in-situ weather data would improve accuracy.
+
+
+% =============================================================================
+\section{Conclusion}\label{sec:conclusion}
+% =============================================================================
+
+This journal extension adds three critical layers of metrological rigour to the conference paper:
+\begin{enumerate}
+    \item \textbf{Uncertainty quantification:} Camera-derived PMV carries an expanded uncertainty of $\approx\num{\pm 0.25}$ ($k=2$), dominated by sensor bias and clothing assumptions.
+    \item \textbf{Emissivity sensitivity:} Literature-nominal emissivity values over-correct for this enclosure; the optimal reflected temperature is $\approx\SI{32}{\celsius}$.
+    \item \textbf{Baseline benchmarking:} The full raycasting method outperforms simple approximations but is narrowly beaten by a front+rear wall average at the room centre, confirming that spatial resolution is the primary advantage.
+\end{enumerate}
+
+All data, code, and reproducible notebooks are available at [GitHub URL] (Zenodo DOI: [DOI]).
+
+
+% =============================================================================
+\section*{CRediT authorship contribution statement}
+% =============================================================================
+
+% [To be completed by authors]
+
+
+% =============================================================================
+\section*{Declaration of competing interest}
+% =============================================================================
+
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+
+% =============================================================================
+\section*{Data availability}
+% =============================================================================
+
+The 670-frame IR dataset, station data, thermocouple traces, room geometry, and all analysis code are available at [GitHub repository] and archived on Zenodo (DOI: [DOI]).
+
+
+% =============================================================================
+% References
+% =============================================================================
+\bibliographystyle{elsarticle-num}
+% \bibliography{references}
+
+\begin{thebibliography}{10}
+
+\bibitem{fanger1970thermal}
+P.~O. Fanger, \textit{Thermal Comfort: Analysis and Applications in Environmental Engineering}, Danish Technical Press, Copenhagen, 1970.
+
+\bibitem{ISO7730}
+ISO 7730:2005, ``Ergonomics of the thermal environment---Analytical determination and interpretation of thermal comfort using calculation of the PMV and PPD indices and local thermal comfort criteria,'' International Organization for Standardization, Geneva, 2005.
+
+\bibitem{hottel1931radiant}
+H.~C. Hottel, ``Radiant heat transmission,'' \textit{Mechanical Engineering}, vol.~52, pp.~699--704, 1930.
+
+\bibitem{fanger1972}
+P.~O. Fanger, O.~B.~M. Pedersen, ``Discomfort due to air velocities in spaces,'' \textit{Proc. of the Meeting of the Commission B1, I.I.R.}, 1972.
+
+\bibitem{metroind2025}
+[Authors], ``Single-node low-cost IoT sensor to measure indoor environmental quality with high spatial resolution,'' in \textit{Proc. IEEE MetroInd 4.0 \& IoT}, 2025.
+
+\bibitem{evren2025}
+Y.~Evren et al., ``A low-cost IoT-based indoor thermal comfort monitoring system,'' \textit{Sci. Rep.}, vol.~15, 2025.
+
+\bibitem{cheung2019}
+T.~Cheung et al., ``Analysis of the accuracy of PMV/PPD model using the ASHRAE Global Thermal Comfort Database,'' \textit{Build. Environ.}, vol.~153, pp.~205--217, 2019.
+
+\bibitem{teitelbaum2020}
+E.~Teitelbaum et al., ``Revisiting individual and group differences in thermal comfort based on the ASHRAE database,'' \textit{Indoor Air}, vol.~30, pp.~30--43, 2020.
+
+\bibitem{JCGM101}
+JCGM 101:2008, ``Evaluation of measurement data---Supplement 1 to the `Guide to the expression of uncertainty in measurement'---Propagation of distributions using a Monte Carlo method,'' Joint Committee for Guides in Metrology, 2008.
+
+\bibitem{ashrae55}
+ASHRAE Standard 55-2023, ``Thermal Environmental Conditions for Human Occupancy,'' ASHRAE, Atlanta, GA, 2023.
+
+\end{thebibliography}
+
+\end{document}

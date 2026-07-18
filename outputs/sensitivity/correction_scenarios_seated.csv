@@ -1,0 +1,6 @@
+Scenario,MBE,RMSE,MAE,R2,CCC,Bias_reduction_pct,RMSE_reduction_pct
+No correction (eps=1),0.2427,0.2632,0.2427,0.7407,,0.0,0.0
+Glass only (eps_gl=0.90),0.2551,0.2778,0.2551,0.7111,,-5.1,-5.5
+Walls/floor/ceiling (eps_w=0.93),0.2791,0.3023,0.2791,0.658,,-15.0,-14.8
+Nominal correction,0.2915,0.3171,0.2915,0.6238,,-20.1,-20.4
+Nominal + T_ref=19 degC,0.3212,0.3446,0.3212,0.5556,,-32.4,-30.9

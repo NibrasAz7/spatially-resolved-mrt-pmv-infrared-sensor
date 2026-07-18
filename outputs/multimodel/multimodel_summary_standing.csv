@@ -1,0 +1,10 @@
+metric,value
+T_rm [°C],19.0
+Adaptive T_comf [°C],25.07
+Adaptive zone lower [°C],22.07
+Adaptive zone upper [°C],28.07
+Mean T_op [°C],25.72
+% in zone,100.0
+Front-rear asym [K],2.55
+Left-right asym [K],0.13
+Floor-ceiling asym [K],0.67

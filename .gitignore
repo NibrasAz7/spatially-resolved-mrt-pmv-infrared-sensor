@@ -1,0 +1,58 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# LaTeX build artifacts
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.spl
+*.synctex.gz
+*.bbl
+*.blg
+*.pdf
+manuscript/main.*
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Large generated files (regenerate from code)
+data/processed/results.npz
+
+# Outputs — figures and tables are reproducible from scripts
+# Uncomment to exclude:
+# outputs/figures/*.png
+# outputs/figures/*.eps
+# outputs/uncertainty/*.png
+# outputs/uncertainty/*.npz

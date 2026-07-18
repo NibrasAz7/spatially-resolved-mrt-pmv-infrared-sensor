@@ -1,0 +1,7 @@
+Position,mean_dPMV,max_dPMV,mean_dMRT,max_dMRT
+height_low,0.0045,0.0208,0.0317,0.1356
+height_high,0.0077,0.0485,0.0534,0.3169
+lateral_left,0.0138,0.0632,0.0981,0.4327
+lateral_right,0.0074,0.0378,0.0533,0.2577
+depth_forward,0.009,0.0419,0.0643,0.2848
+depth_rear,0.0067,0.0213,0.0482,0.1443
