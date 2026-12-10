@@ -1,0 +1,162 @@
+{
+  "mrt_validation": [
+    {
+      "posture": "seated",
+      "reference": "T_rad_computed (5-wall thermocouple)",
+      "n": 669,
+      "MAE": 1.5847,
+      "MBE": 1.523,
+      "RMSE": 1.7077,
+      "R2": 0.5382,
+      "Pearson_r": 0.953,
+      "CCC": 0.806,
+      "camera_mean": 26.6642,
+      "ref_mean": 25.1412
+    },
+    {
+      "posture": "seated",
+      "reference": "T_rad_station (globe)",
+      "n": 669,
+      "MAE": 1.9128,
+      "MBE": 1.9128,
+      "RMSE": 2.0452,
+      "R2": -0.019,
+      "Pearson_r": 0.9733,
+      "CCC": 0.7047,
+      "camera_mean": 26.6642,
+      "ref_mean": 24.7514
+    },
+    {
+      "posture": "standing",
+      "reference": "T_rad_computed (5-wall thermocouple)",
+      "n": 669,
+      "MAE": 1.5829,
+      "MBE": 1.5178,
+      "RMSE": 1.7131,
+      "R2": 0.5353,
+      "Pearson_r": 0.9525,
+      "CCC": 0.8097,
+      "camera_mean": 26.659,
+      "ref_mean": 25.1412
+    },
+    {
+      "posture": "standing",
+      "reference": "T_rad_station (globe)",
+      "n": 669,
+      "MAE": 1.9076,
+      "MBE": 1.9076,
+      "RMSE": 2.0733,
+      "R2": -0.0472,
+      "Pearson_r": 0.9693,
+      "CCC": 0.7045,
+      "camera_mean": 26.659,
+      "ref_mean": 24.7514
+    }
+  ],
+  "tost": [
+    {
+      "margin": 0.1,
+      "n": 168,
+      "mean_diff": 0.1736,
+      "ci90_lo": 0.1533,
+      "ci90_hi": 0.1938,
+      "t1": 22.339,
+      "t2": -6.008,
+      "p1": 0.0,
+      "p2": 0.9999999942981126,
+      "p_tost": 0.9999999942981126,
+      "equivalent_at_5pct": false,
+      "posture": "seated (uncalibrated, all frames)"
+    },
+    {
+      "margin": 0.2,
+      "n": 168,
+      "mean_diff": 0.1736,
+      "ci90_lo": 0.1533,
+      "ci90_hi": 0.1938,
+      "t1": 30.505,
+      "t2": 2.157,
+      "p1": 0.0,
+      "p2": 0.01620374245931111,
+      "p_tost": 0.01620374245931111,
+      "equivalent_at_5pct": true,
+      "posture": "seated (uncalibrated, all frames)"
+    },
+    {
+      "margin": 0.25,
+      "n": 168,
+      "mean_diff": 0.1736,
+      "ci90_lo": 0.1533,
+      "ci90_hi": 0.1938,
+      "t1": 34.588,
+      "t2": 6.24,
+      "p1": 0.0,
+      "p2": 1.7366598159540558e-09,
+      "p_tost": 1.7366598159540558e-09,
+      "equivalent_at_5pct": true,
+      "posture": "seated (uncalibrated, all frames)"
+    },
+    {
+      "margin": 0.1,
+      "n": 51,
+      "mean_diff": 0.006,
+      "ci90_lo": -0.0338,
+      "ci90_hi": 0.0458,
+      "t1": 4.462,
+      "t2": 3.959,
+      "p1": 2.308248260285417e-05,
+      "p2": 0.00011903768499388345,
+      "p_tost": 0.00011903768499388345,
+      "equivalent_at_5pct": true,
+      "posture": "standing (calibrated, validation set)"
+    },
+    {
+      "margin": 0.2,
+      "n": 51,
+      "mean_diff": 0.006,
+      "ci90_lo": -0.0338,
+      "ci90_hi": 0.0458,
+      "t1": 8.673,
+      "t2": 8.17,
+      "p1": 7.697398274331135e-12,
+      "p2": 4.539069120568229e-11,
+      "p_tost": 4.539069120568229e-11,
+      "equivalent_at_5pct": true,
+      "posture": "standing (calibrated, validation set)"
+    },
+    {
+      "margin": 0.25,
+      "n": 51,
+      "mean_diff": 0.006,
+      "ci90_lo": -0.0338,
+      "ci90_hi": 0.0458,
+      "t1": 10.779,
+      "t2": 10.276,
+      "p1": 6.106226635438361e-15,
+      "p2": 3.197442310920451e-14,
+      "p_tost": 3.197442310920451e-14,
+      "equivalent_at_5pct": true,
+      "posture": "standing (calibrated, validation set)"
+    }
+  ],
+  "tref_split": [
+    {
+      "posture": "seated",
+      "optimal_t_ref_train": 43.0,
+      "rmse_train_at_optimum": 0.1657,
+      "rmse_validation_at_optimum": 0.1623,
+      "rmse_validation_uncorrected": 0.241,
+      "rmse_validation_nominal22": 0.279,
+      "validation_tref_minimum": 43.5
+    },
+    {
+      "posture": "standing",
+      "optimal_t_ref_train": 43.0,
+      "rmse_train_at_optimum": 0.172,
+      "rmse_validation_at_optimum": 0.1677,
+      "rmse_validation_uncorrected": 0.2418,
+      "rmse_validation_nominal22": 0.2804,
+      "validation_tref_minimum": 43.5
+    }
+  ]
+}

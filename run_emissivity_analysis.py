@@ -544,6 +544,22 @@ def main():
         )
         _plot_t_ref_sweep(t_ref_results, p, SENS_DIR / f"t_ref_sweep_{p}.png")
 
+        # Save T_ref sweep data as CSV (keeps tabular artifacts in sync with figures)
+        tref_rows = pd.DataFrame({
+            "t_ref":     np.round(t_ref_results["t_ref_values"], 2),
+            "mean_pmv":  np.round(t_ref_results["mean_pmv"], 5),
+            "delta_pmv": np.round(t_ref_results["delta_pmv"], 5),
+            "rmse":      np.round(t_ref_results["rmse_vs_sta"], 5),
+        })
+        tref_csv = SENS_DIR / f"t_ref_sweep_{p}.csv"
+        tref_rows.to_csv(tref_csv, index=False)
+        logger.info(
+            "T_ref sweep table -> %s (optimal T_ref=%.1f degC)",
+            tref_csv,
+            t_ref_results["optimal_t_ref"]
+            if t_ref_results["optimal_t_ref"] is not None else float("nan"),
+        )
+
         # ---- d. 2-D optimisation -------------------------------------------
         if not args.no_optim:
             logger.info("Running 2-D emissivity optimisation (grid search) …")

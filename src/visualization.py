@@ -376,7 +376,7 @@ def plot_room_masks(labels: np.ndarray) -> Path:
     from .config import SURFACE_LABELS
 
     n_surf = 8
-    cmap   = plt.cm.get_cmap("tab10", n_surf)
+    cmap   = matplotlib.colormaps["tab10"].resampled(n_surf)
     fig, ax = plt.subplots(figsize=(8, 5))
     im = ax.imshow(labels, cmap=cmap, vmin=-0.5, vmax=n_surf - 0.5,
                    origin="upper", aspect="auto")

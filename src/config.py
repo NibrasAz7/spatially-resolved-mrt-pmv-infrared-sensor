@@ -176,16 +176,16 @@ POSTURES = {
     "seated": PostureConfig(
         name="seated",
         bcog=0.60,
-        icl=0.65,    # 0.50 base + 0.15 chair correction (ASHRAE 55)
+        icl=0.70,    # Aligned with ground-truth station references (0.70 clo)
         met=1.2,
-        va=0.10,
+        va=0.01,    # Aligned with ground-truth station references (0.01 m/s)
     ),
     "standing": PostureConfig(
         name="standing",
         bcog=1.10,
-        icl=0.50,
+        icl=0.70,    # Aligned with ground-truth station references (0.70 clo)
         met=1.2,
-        va=0.10,
+        va=0.01,    # Aligned with ground-truth station references (0.01 m/s)
     ),
 }
 

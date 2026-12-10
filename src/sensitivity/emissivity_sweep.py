@@ -369,7 +369,7 @@ def run_t_ref_sweep(
         "optimal_t_ref": float minimising RMSE (if provided).
     """
     if t_ref_values is None:
-        t_ref_values = np.linspace(12.0, 32.0, 41)
+        t_ref_values = np.linspace(12.0, 45.0, 67)
     if epsilon_map is None:
         epsilon_map = NOMINAL_EPS
 

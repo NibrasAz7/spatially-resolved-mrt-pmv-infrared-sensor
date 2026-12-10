@@ -86,12 +86,9 @@ def apply_correction(
     pmv_field: np.ndarray,
     mbe: float,
 ) -> np.ndarray:
-    """Apply additive correction to a PMV field.
+    """Apply additive correction to a PMV field by subtracting the bias.
 
-    PMV_cal = PMV_raw + |MBE_cal|
-
-    Note: the correction adds |MBE| regardless of sign, because the standing
-    model has a systematic cold bias (negative MBE).
+    PMV_cal = PMV_raw - MBE_cal
 
     Args:
         pmv_field: Raw PMV array, any shape.
@@ -100,9 +97,8 @@ def apply_correction(
     Returns:
         Corrected PMV array, same shape.
     """
-    correction = abs(mbe)
-    logger.info("Applying additive correction: +%.4f PMV", correction)
-    return pmv_field + correction
+    logger.info("Applying additive correction: %.4f PMV", -mbe)
+    return pmv_field - mbe
 
 
 # ---------------------------------------------------------------------------

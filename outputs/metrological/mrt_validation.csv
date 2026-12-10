@@ -1,0 +1,5 @@
+posture,reference,n,MAE,MBE,RMSE,R2,Pearson_r,CCC,camera_mean,ref_mean
+seated,T_rad_computed (5-wall thermocouple),669,1.5847,1.523,1.7077,0.5382,0.953,0.806,26.6642,25.1412
+seated,T_rad_station (globe),669,1.9128,1.9128,2.0452,-0.019,0.9733,0.7047,26.6642,24.7514
+standing,T_rad_computed (5-wall thermocouple),669,1.5829,1.5178,1.7131,0.5353,0.9525,0.8097,26.659,25.1412
+standing,T_rad_station (globe),669,1.9076,1.9076,2.0733,-0.0472,0.9693,0.7045,26.659,24.7514
