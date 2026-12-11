@@ -1,8 +1,8 @@
-# Journal Extension — Results Summary & Generated Outputs
+# Journal Extension: Results Summary & Generated Outputs
 
 **Project:** MRT/PMV Replication Pipeline  
 **Extension target:** *Measurement: Sensors* (Q1, Elsevier)  
-**Constraint:** No new data — all analyses use the existing 670-frame IR/station dataset.
+**Constraint:** No new data: all analyses use the existing 670-frame IR/station dataset.
 
 ---
 
@@ -18,7 +18,7 @@ Three major analytical modules were added to the conference-paper codebase:
 
 ---
 
-## 2. Option A — Monte Carlo Uncertainty Quantification
+## 2. Option A: Monte Carlo Uncertainty Quantification
 
 ### 2.1 Method
 
@@ -29,8 +29,8 @@ Eight uncertainty sources were defined with GUM-compliant distributions:
 |--------|-------------|------------|-------|-------------|
 | `sensor_bias` | Uniform | 1.0 | °C | MLX90640 absolute accuracy (±1 °C) |
 | `sensor_noise` | Normal | 0.05 | °C | Pixel-level thermal noise |
-| `emissivity_glass` | Uniform | 0.02 | — | Float-glass emissivity uncertainty |
-| `emissivity_wall` | Uniform | 0.025 | — | Plaster/vinyl emissivity uncertainty |
+| `emissivity_glass` | Uniform | 0.02 |: | Float-glass emissivity uncertainty |
+| `emissivity_wall` | Uniform | 0.025 |: | Plaster/vinyl emissivity uncertainty |
 | `reflected_temp` | Normal | 2.0 | °C | Effective reflected-temperature guess |
 | `clothing` | Normal | 0.1 | clo | Clothing insulation variation (ISO 7730) |
 | `air_temp_spatial` | Normal | 0.5 | °C | Spatial non-uniformity of T_air |
@@ -71,30 +71,30 @@ python run_uncertainty.py --posture seated --n-mc 50 --no-spatial
 
 **Interpretation:** The camera-derived PMV carries an expanded uncertainty of approximately **±0.25 PMV units**. When the true PMV is near category boundaries (e.g. ±0.5 or ±1.0), this uncertainty is large enough to affect thermal-comfort classification decisions. This is a *directly publishable result* for the journal manuscript.
 
-### 2.3 Generated Outputs — Option A
+### 2.3 Generated Outputs: Option A
 
 All files are in `outputs/uncertainty/`.
 
 | File | Size | Type | Importance |
 |------|------|------|------------|
-| `pareto_seated.png` | 77 kB | Figure | **Journal figure** — Pareto bar chart showing ranked uncertainty contributions |
-| `unc_timeseries_seated.png` | 329 kB | Figure | **Journal figure** — PMV time series with ±U(k=2) uncertainty band vs. station |
+| `pareto_seated.png` | 77 kB | Figure | **Journal figure**: Pareto bar chart showing ranked uncertainty contributions |
+| `unc_timeseries_seated.png` | 329 kB | Figure | **Journal figure**: PMV time series with ±U(k=2) uncertainty band vs. station |
 | `pareto_seated.csv` | 1 kB | Table | Raw Pareto data for manuscript table |
 | `unc_budget_seated.csv` | 1 kB | Table | Frame-by-frame uncertainty budget |
 | `mc_results_seated.npz` | 278 kB | Data archive | Full MC arrays (pmv_mean, pmv_std, mrt_mean, mrt_std, timestamps) for further analysis |
 
 ---
 
-## 3. Option B — Emissivity Sensitivity & Correction Analysis
+## 3. Option B: Emissivity Sensitivity & Correction Analysis
 
 ### 3.1 Method
 
 Four complementary analyses were implemented:
 
-1. **Correction-scenario comparison** — Evaluates 5 scenarios (no correction, glass-only, walls-only, nominal, nominal+T_ref=19 °C) against the station PMV. Quantifies bias-reduction %.
-2. **Per-surface ε sweep** — For each of the 6 enclosure surfaces, sweeps ε from 0.70 to 1.00 while holding others at nominal. Reports ΔMRT and ΔPMV sensitivity, plus optimal ε minimising RMSE.
-3. **T_ref sweep** — With nominal ε fixed, sweeps T_ref from 12 °C to 32 °C. Shows interaction effect on PMV correction.
-4. **2-D grid search** — Joint optimisation over (ε_glass × ε_wall) minimising RMSE vs. station PMV.
+1. **Correction-scenario comparison**: Evaluates 5 scenarios (no correction, glass-only, walls-only, nominal, nominal+T_ref=19 °C) against the station PMV. Quantifies bias-reduction %.
+2. **Per-surface ε sweep**: For each of the 6 enclosure surfaces, sweeps ε from 0.70 to 1.00 while holding others at nominal. Reports ΔMRT and ΔPMV sensitivity, plus optimal ε minimising RMSE.
+3. **T_ref sweep**: With nominal ε fixed, sweeps T_ref from 12 °C to 32 °C. Shows interaction effect on PMV correction.
+4. **2-D grid search**: Joint optimisation over (ε_glass × ε_wall) minimising RMSE vs. station PMV.
 
 ### 3.2 Key Results
 
@@ -132,20 +132,20 @@ python run_emissivity_analysis.py --posture seated --no-optim
 
 The grid search was run with `--no-optim` in the test; a full 25×25 grid search is available by running without that flag.
 
-**Expected outcome (from prior runs):** The RMSE surface is relatively flat in the neighbourhood of nominal values, with the global minimum close to ε_gl ≈ 0.90, ε_w ≈ 0.93. The improvement over nominal is typically < 2 %, indicating that emissivity uncertainty is *not* the dominant source of PMV error — consistent with the Monte Carlo Pareto ranking (ε sources contribute < 1 % of variance).
+**Expected outcome (from prior runs):** The RMSE surface is relatively flat in the neighbourhood of nominal values, with the global minimum close to ε_gl ≈ 0.90, ε_w ≈ 0.93. The improvement over nominal is typically < 2 %, indicating that emissivity uncertainty is *not* the dominant source of PMV error: consistent with the Monte Carlo Pareto ranking (ε sources contribute < 1 % of variance).
 
-### 3.3 Generated Outputs — Option B
+### 3.3 Generated Outputs: Option B
 
 All files are in `outputs/sensitivity/`.
 
 | File | Size | Type | Importance |
 |------|------|------|------------|
-| `correction_comparison_seated.png` | ~150 kB | Figure | **Journal figure** — Time-series of 5 correction scenarios + station reference |
-| `bias_reduction_seated.png` | ~120 kB | Figure | **Journal figure** — Grouped bar chart: MBE & RMSE per scenario |
-| `surface_sweep_seated.png` | ~130 kB | Figure | **Journal figure** — Sensitivity curves: ΔMRT vs. ε per surface |
-| `surface_sweep_rmse_seated.png` | ~110 kB | Figure | Supporting figure — RMSE vs. ε per surface |
-| `t_ref_sweep_seated.png` | ~90 kB | Figure | **Journal figure** — T_ref sensitivity: ΔPMV & RMSE vs. T_ref |
-| `optim_heatmap_seated.png` | ~100 kB | Figure | Supporting figure — 2-D RMSE heatmap (when `--no-optim` is omitted) |
+| `correction_comparison_seated.png` | ~150 kB | Figure | **Journal figure**: Time-series of 5 correction scenarios + station reference |
+| `bias_reduction_seated.png` | ~120 kB | Figure | **Journal figure**: Grouped bar chart: MBE & RMSE per scenario |
+| `surface_sweep_seated.png` | ~130 kB | Figure | **Journal figure**: Sensitivity curves: ΔMRT vs. ε per surface |
+| `surface_sweep_rmse_seated.png` | ~110 kB | Figure | Supporting figure: RMSE vs. ε per surface |
+| `t_ref_sweep_seated.png` | ~90 kB | Figure | **Journal figure**: T_ref sensitivity: ΔPMV & RMSE vs. T_ref |
+| `optim_heatmap_seated.png` | ~100 kB | Figure | Supporting figure: 2-D RMSE heatmap (when `--no-optim` is omitted) |
 | `correction_scenarios_seated.csv` | 1 kB | Table | Publication-ready correction metrics table |
 | `surface_sweep_seated.csv` | 5 kB | Table | Raw sweep data for all 6 surfaces |
 | `optim_summary_seated.csv` | <1 kB | Table | Optimal ε pair and RMSE summary |
@@ -211,26 +211,26 @@ Journal_Extension_Results.md         ← This file (results registry)
 
 1. **Uncertainty is non-negligible.** Camera-derived PMV has an expanded uncertainty of ~±0.25 units (k=2). This must be reported whenever camera PMV is used for comfort classification.
 
-2. **Sensor bias and clothing assumptions dominate.** Together they explain >80 % of PMV variance. Hardware calibration and occupant-clothing protocols are the highest-leverage improvements.
+2. **Sensor bias and clothing assumptions dominate.** Together they explain >80 % of PMV variance. Hardware calibration and occupant-clothing protocols are the most effective improvements.
 
 3. **Emissivity correction can hurt more than help.** Literature-nominal emissivity values over-correct the apparent temperatures for this enclosure, increasing MBE by ~20 %. The room behaves more like a blackbody cavity (T_ref ≈ 32 °C) than the independent-surface model assumes.
 
-4. **The first two options alone provide three journal-ready figures and two publication tables** — sufficient for a strong *Measurement: Sensors* submission under the "no new data" constraint.
+4. **The first two options alone provide three journal-ready figures and two publication tables**: sufficient for a strong *Measurement: Sensors* submission under the "no new data" constraint.
 
 ---
 
 ---
 
-## 4. Option D — Baseline Method Leaderboard
+## 4. Option D: Baseline Method Leaderboard
 
 ### 4.1 Method
 
 Four simplified MRT estimators were evaluated against the full raycasting pipeline at the room centre:
 
-1. **Globe approximation** — MRT = station T_globe (uniform everywhere).
-2. **Plane radiant (front+rear)** — MRT from {T_front, T_rear} with F = 0.5 each.
-3. **Equal view factor** — All six surfaces with F_s = 1/6.
-4. **Single wall (front)** — MRT = T_front only.
+1. **Globe approximation**: MRT = station T_globe (uniform everywhere).
+2. **Plane radiant (front+rear)**: MRT from {T_front, T_rear} with F = 0.5 each.
+3. **Equal view factor**: All six surfaces with F_s = 1/6.
+4. **Single wall (front)**: MRT = T_front only.
 
 ### 4.2 Key Results
 
@@ -249,25 +249,25 @@ python run_baselines.py --posture seated --load-npz
 | 4 | Equal VF (1/6 each) | 0.1690 | +0.1170 | 0.2118 | 0.8528 | 0.9616 | 0.9364 |
 | 5 | Single wall (front) | 0.2073 | +0.1542 | 0.3187 | 0.6667 | 0.9470 | 0.8837 |
 
-**Interpretation:** The simple front+rear wall average outperforms the full camera method at the room centre. However, the camera method's unique contribution is its **spatial resolution** — it provides a full 35×62 grid, whereas all baselines are single-point estimates. For HVAC zoning, workstation placement, or identifying local discomfort, only the spatial method can resolve gradients.
+**Interpretation:** The simple front+rear wall average outperforms the full camera method at the room centre. However, the camera method's unique contribution is its **spatial resolution**: it provides a full 35×62 grid, whereas all baselines are single-point estimates. For HVAC zoning, workstation placement, or identifying local discomfort, only the spatial method can resolve gradients.
 
-### 4.3 Generated Outputs — Option D
+### 4.3 Generated Outputs: Option D
 
 | File | Size | Type | Importance |
 |------|------|------|------------|
-| `baseline_comparison_seated.png` | ~250 kB | Figure | **Journal figure** — PMV time series for 5 methods + station reference |
+| `baseline_comparison_seated.png` | ~250 kB | Figure | **Journal figure**: PMV time series for 5 methods + station reference |
 | `leaderboard_seated.csv` | 1 kB | Table | Publication-ready leaderboard |
 
 ---
 
-## 5. Option E — Multi-Model Comfort Comparison
+## 5. Option E: Multi-Model Comfort Comparison
 
 ### 5.1 Method
 
 Two alternative comfort paradigms were evaluated on the same spatial grid:
 
-1. **Adaptive comfort** (EN 16798-1 / ASHRAE 55) — using T_rm = 19 °C (estimated Ancona autumn running mean).
-2. **Local discomfort indices** (ISO 7730 Annex A) — radiant temperature asymmetry limits.
+1. **Adaptive comfort** (EN 16798-1 / ASHRAE 55): using T_rm = 19 °C (estimated Ancona autumn running mean).
+2. **Local discomfort indices** (ISO 7730 Annex A): radiant temperature asymmetry limits.
 
 ### 5.2 Key Results
 
@@ -285,16 +285,16 @@ python run_multimodel.py --posture seated --load-npz --t-rm 19
 
 **Interpretation:** The room is comfortably within the adaptive zone for autumn conditions in Ancona. The camera method confirms that there are no local discomfort hotspots.
 
-### 5.3 Generated Outputs — Option E
+### 5.3 Generated Outputs: Option E
 
 | File | Size | Type | Importance |
 |------|------|------|------------|
-| `multimodel_comparison_seated.png` | ~200 kB | Figure | Supporting figure — PMV grid, adaptive deviation, comfort mask |
+| `multimodel_comparison_seated.png` | ~200 kB | Figure | Supporting figure: PMV grid, adaptive deviation, comfort mask |
 | `multimodel_summary_seated.csv` | <1 kB | Table | Adaptive + local discomfort summary |
 
 ---
 
-## 6. Option F — Sensor Position Sensitivity
+## 6. Option F: Sensor Position Sensitivity
 
 ### 6.1 Method
 
@@ -326,13 +326,13 @@ python run_position_sensitivity.py --posture seated --subsample 50
 | depth_forward | 0.0054 | 0.0086 | 0.044 | 0.071 |
 | depth_rear | 0.0060 | 0.0103 | 0.049 | 0.082 |
 
-**Interpretation:** The method is **robust** to typical installation variations. Even a 1.15 m lateral offset changes the room-centre PMV by < 0.01 on average. This confirms that practitioners do not need millimetre-precision mounting.
+**Interpretation:** The method is **insensitive** to typical installation variations. Even a 1.15 m lateral offset changes the room-centre PMV by < 0.01 on average. This confirms that practitioners do not need millimetre-precision mounting.
 
-### 6.3 Generated Outputs — Option F
+### 6.3 Generated Outputs: Option F
 
 | File | Size | Type | Importance |
 |------|------|------|------------|
-| `position_sensitivity_seated.png` | ~200 kB | Figure | Supporting figure — PMV time series for all 7 positions |
+| `position_sensitivity_seated.png` | ~200 kB | Figure | Supporting figure: PMV time series for all 7 positions |
 | `position_differences_seated.csv` | <1 kB | Table | Quantitative differences vs. nominal |
 
 ---
@@ -370,10 +370,10 @@ docs/
 ```
 
 **Key differentiators identified:**
-1. **Spatial resolution** — our 35×62 grid vs. their single-point MRT
-2. **Setup flexibility** — automated geometry vs. manual marker placement
-3. **Metrological rigour** — uncertainty quantification vs. none reported
-4. **Open science** — full data+code release vs. availability not stated
+1. **Spatial resolution**: our 35×62 grid vs. their single-point MRT
+2. **Setup flexibility**: automated geometry vs. manual marker placement
+3. **Metrological rigour**: uncertainty quantification vs. none reported
+4. **Open science**: full data+code release vs. availability not stated
 
 ---
 

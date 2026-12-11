@@ -1,4 +1,4 @@
-# Journal Extension — Aligned Physics Results Summary & Generated Outputs
+# Journal Extension: Aligned Physics Results Summary & Generated Outputs
 
 **Project:** MRT/PMV Replication Pipeline (Option 3 Implementation)  
 **Target Journal:** *Measurement: Sensors* (Elsevier)  
@@ -36,7 +36,7 @@ Evaluated over 669 time-synchronised frames at the room centre ($x=1.80\text{ m}
 | **Lin's CCC** | $0.918$ | $0.962$ | **$+0.027$ / $+0.068$ (Better)** |
 | **Slope** | $1.006$ | $1.033$ | Close to 1.00 |
 | **Intercept** | $+0.172$ | $+0.005$ | Near zero |
-| **Paired t-stat** | $14.174$ | $0.251$ | — |
+| **Paired t-stat** | $14.174$ | $0.251$ |: |
 | **$p$-value ($t$-test)**| $0.000$ | **$0.802$ (Not Significant)** | **Indistinguishable from station!** |
 | **$p$-value (Wilcoxon)**| $1.567\times10^{-21}$ | **$0.307$ (Not Significant)** | **Indistinguishable from station!** |
 | **$n_{\text{sub}}$ (subsampled)** | $168$ | $51$ | Hourly sampling |
@@ -71,7 +71,7 @@ Evaluated at the room centre (seated posture):
 | **Nominal correction** | $+0.221$ | $0.276$ | $0.247$ | $0.750$ | $0.894$ | $-26.1\%$ |
 | **Nominal + $T_{\text{ref}}=19^\circ\text{C}$** | $+0.249$ | $0.299$ | $0.270$ | $0.707$ | $0.878$ | $-41.9\%$ |
 
-*Scientific Finding:* Meticulous parameter alignment confirms that applying *nominal* literature values actually increases error. This is because the nominal values over-compensate the apparent temperatures, verifying that the well-insulated office enclosure acts quasi-isothermally like a blackbody cavity.
+*Scientific Finding:* Careful parameter alignment confirms that applying *nominal* literature values actually increases error. This is because the nominal values over-compensate the apparent temperatures, verifying that the well-insulated office enclosure acts quasi-isothermally like a blackbody cavity.
 
 ---
 

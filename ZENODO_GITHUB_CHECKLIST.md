@@ -10,7 +10,7 @@
 - [x] Create public GitHub repository: `github.com/[username]/mrt_journal_extension`
 - [x] Add all code, data, and documentation
 - [x] Create `.gitignore` (exclude `__pycache__`, `*.pyc`, `.venv`, LaTeX build artifacts)
-- [x] Add LICENSE (MIT for code; CC-BY-4.0 for data — see below)
+- [x] Add LICENSE (MIT for code; CC-BY-4.0 for data: see below)
 - [ ] Add `CODE_OF_CONDUCT.md`
 - [ ] Add `CONTRIBUTING.md`
 - [x] Verify all scripts run from clean environment:
@@ -143,4 +143,4 @@ mrt_journal_extension/
 ---
 
 *Checklist created: 2025-06-17*
-*Last updated: 2026-07-18 — git repo initialised, LICENSE/.gitignore added, 108 tests passing*
+*Last updated: 2026-07-18: git repo initialised, LICENSE/.gitignore added, 108 tests passing*

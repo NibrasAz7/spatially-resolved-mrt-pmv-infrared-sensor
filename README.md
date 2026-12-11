@@ -1,6 +1,6 @@
 # Spatially Resolved Mean Radiant Temperature and PMV Comfort Mapping from a Single Low-Cost Infrared Sensor
 
-**Replication code and dataset** — everything needed to reproduce the measurements,
+**Replication code and dataset**: everything needed to reproduce the measurements,
 validation results, uncertainty budget, and figures of the companion paper.
 
 ## What this is
@@ -9,7 +9,7 @@ A low-cost Melexis MLX90640 thermopile array (32 × 24 pixels, ~50 € class) mo
 in a real office watches every wall, the floor, the ceiling, and the glazed facade.
 This repository contains the full pipeline that turns those raw infrared frames into
 **spatially resolved mean radiant temperature (MRT) and Predicted Mean Vote (PMV)
-comfort maps over a 35 × 62 point room grid** — plus the complete experimental
+comfort maps over a 35 × 62 point room grid**, plus the complete experimental
 dataset (669 aligned hourly frames) and the reference measurements needed to
 validate the method:
 
@@ -17,7 +17,7 @@ validate the method:
 - **angle-factor MRT reconstruction** at each grid point (ISO 7726 practice),
 - **Fanger PMV** solved per grid node,
 - **validation** against globe-thermometer and thermocouple references
-  (MAE/RMSE/Lin's CCC, TOST equivalence testing with autocorrelation-robust errors),
+  (MAE/RMSE/Lin's CCC, TOST equivalence testing),
 - **GUM Supplement 1 Monte Carlo uncertainty propagation** with a Pareto budget,
 - **emissivity/reflected-temperature sensitivity** analysis.
 
@@ -149,11 +149,11 @@ pytest tests/test_uncertainty.py tests/test_sensitivity.py tests/test_baselines.
 ```
 
 The test suite covers 108 tests across 7 files:
-- `test_raycasting.py`, `test_view_factor.py`, `test_pmv_model.py` — core physics
-- `test_uncertainty.py` — Monte Carlo propagation, emissivity correction, Pareto analysis
-- `test_sensitivity.py` — correction scenarios, per-surface sweep, T_ref sweep, position sweep
-- `test_baselines.py` — globe, plane radiant, equal view factor, single wall methods + leaderboard
-- `test_multimodel.py` — adaptive comfort, local discomfort, running mean
+- `test_raycasting.py`, `test_view_factor.py`, `test_pmv_model.py`: core physics
+- `test_uncertainty.py`: Monte Carlo propagation, emissivity correction, Pareto analysis
+- `test_sensitivity.py`: correction scenarios, per-surface sweep, T_ref sweep, position sweep
+- `test_baselines.py`: globe, plane radiant, equal view factor, single wall methods + leaderboard
+- `test_multimodel.py`: adaptive comfort, local discomfort, running mean
 
 ---
 
@@ -193,7 +193,7 @@ Generated figures correspond to paper Figs. 3–10.
 
 ---
 
-## Journal Extension — *Measurement: Sensors*
+## Journal Extension: *Measurement: Sensors*
 
 New analytical modules for the Q1 journal submission (no new data required).
 
@@ -235,11 +235,11 @@ python run_multimodel.py --load-npz --posture seated --t-rm 19
 See [`Journal_Extension_Results.md`](Journal_Extension_Results.md) for a full registry of generated figures, tables, and their interpretation.
 
 **Headlines (final aligned pipeline, 669 frames):**
-- Standing calibrated model statistically **equivalent to the reference within ±0.10 PMV** (TOST; robust under Newey–West HAC standard errors).
+- Standing calibrated model statistically **equivalent to the reference within ±0.10 PMV** (TOST; verified with Newey–West HAC standard errors).
 - Expanded uncertainty **U(PMV) ≈ ±0.29** mean / ±0.34 max (k = 2, worst-case datasheet sensor-bias bound ±1.5 °C).
 - **Sensor bias (61 %) + clothing insulation (27 %)** dominate the variance budget (87.6 % combined).
 - Direct MRT validation: camera tracks radiative dynamics (CCC = 0.81) with a disclosed systematic warm bias of **≈ +1.5 K**.
-- Nominal emissivity correction (T_ref = 22 °C) **degrades** agreement (+18 % RMSE) — the enclosure behaves quasi-blackbody.
+- Nominal emissivity correction (T_ref = 22 °C) **degrades** agreement (+18 % RMSE): the enclosure behaves quasi-blackbody.
 - Effective reflected temperature **T_ref = 43 °C** (a virtual calibration parameter, not a physical temperature) generalises to held-out data (validation RMSE 0.162 vs 0.241 uncorrected).
 - Only the full raycasting pipeline reconstructs **spatially continuous comfort maps** over the 35 × 62 grid; the globe thermometer remains the best point-wise estimator (RMSE 0.162 vs 0.234).
 
