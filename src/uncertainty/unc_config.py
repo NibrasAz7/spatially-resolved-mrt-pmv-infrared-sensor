@@ -71,12 +71,14 @@ UNCERTAINTY_SOURCES: Dict[str, UncertaintySource] = {
         name="sensor_bias",
         label="Sensor bias",
         distribution="uniform",
-        half_width=1.0,
+        half_width=1.5,
         unit="°C",
         description=(
             "MLX90640 frame-level systematic calibration bias.  "
-            "Datasheet accuracy ±1 °C (object temperature 0–60 °C).  "
-            "Modelled as rectangular: same offset added to every pixel."
+            "Datasheet typical accuracy ±1 °C, maximum deviation ±1.5 °C "
+            "(non-uniform zones 0–100 °C).  Conservative worst-case "
+            "half-width adopted.  Modelled as rectangular: same offset "
+            "added to every pixel."
         ),
     ),
 

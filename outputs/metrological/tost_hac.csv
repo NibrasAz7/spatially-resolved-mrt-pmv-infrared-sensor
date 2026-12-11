@@ -1,0 +1,7 @@
+margin,n,mean_diff,se_hac,nw_lag,ci90_lo,ci90_hi,p_tost,equivalent,posture
+0.1,168,0.1736,0.011,4,0.1555,0.1917,0.9999999998593374,False,"seated (uncalibrated, all frames)"
+0.2,168,0.1736,0.011,4,0.1555,0.1917,0.008494030976690214,True,"seated (uncalibrated, all frames)"
+0.25,168,0.1736,0.011,4,0.1555,0.1917,3.4225511313934476e-11,True,"seated (uncalibrated, all frames)"
+0.1,51,0.006,0.0239,3,-0.0341,0.046,0.00012832462271739065,True,"standing (calibrated, validation set)"
+0.2,51,0.006,0.0239,3,-0.0341,0.046,5.397160496301012e-11,True,"standing (calibrated, validation set)"
+0.25,51,0.006,0.0239,3,-0.0341,0.046,3.9190872769268026e-14,True,"standing (calibrated, validation set)"
