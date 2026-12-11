@@ -1,5 +1,7 @@
 # Spatially Resolved Mean Radiant Temperature and PMV Comfort Mapping from a Single Low-Cost Infrared Sensor
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25088297.svg)](https://doi.org/10.5281/zenodo.25088297)
+
 **Replication code and dataset**: everything needed to reproduce the measurements,
 validation results, uncertainty budget, and figures of the companion paper.
 
@@ -207,7 +209,19 @@ If you use this code or dataset, please cite the companion paper:
 > Metrological validation, uncertainty quantification, and emissivity sensitivity.*
 > Measurement: Sensors (Elsevier), special issue "Extended Papers from IEEE MetroInd4.0 & IoT 2026". Under review.
 
-A Zenodo DOI for this repository will be added here once archiving is complete.
+This repository is archived on Zenodo: [doi.org/10.5281/zenodo.25088297](https://doi.org/10.5281/zenodo.25088297) (concept DOI, always resolves to the latest version).
+
+```bibtex
+@software{aboalzahab_mrt_replication,
+  author    = {Abo Alzahab, Nibras and Sulpizii, Edoardo and Cipollone, Vittoria and Serroni, Serena and Revel, Gian Marco},
+  title     = {Spatially Resolved Mean Radiant Temperature and PMV Comfort Mapping
+               from a Single Low-Cost Infrared Sensor: Replication Code and Dataset},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25088297},
+  url       = {https://doi.org/10.5281/zenodo.25088297}
+}
+```
 
 ## License
 
