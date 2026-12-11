@@ -1,14 +1,39 @@
-# MRT Paper Replication — Journal Extension for *Measurement: Sensors*
+# Spatially Resolved Mean Radiant Temperature and PMV Comfort Mapping from a Single Low-Cost Infrared Sensor
 
-Full Python replication and extension of:
+**Replication code and dataset** — everything needed to reproduce the measurements,
+validation results, uncertainty budget, and figures of the companion paper.
 
-> *"Single-node low-cost IoT sensor to measure indoor environmental quality
+## What this is
+
+A low-cost Melexis MLX90640 thermopile array (32 × 24 pixels, ~50 € class) mounted
+in a real office watches every wall, the floor, the ceiling, and the glazed facade.
+This repository contains the full pipeline that turns those raw infrared frames into
+**spatially resolved mean radiant temperature (MRT) and Predicted Mean Vote (PMV)
+comfort maps over a 35 × 62 point room grid** — plus the complete experimental
+dataset (669 aligned hourly frames) and the reference measurements needed to
+validate the method:
+
+- **geometric raycasting** of every pixel onto the room's seven planar surfaces,
+- **angle-factor MRT reconstruction** at each grid point (ISO 7726 practice),
+- **Fanger PMV** solved per grid node,
+- **validation** against globe-thermometer and thermocouple references
+  (MAE/RMSE/Lin's CCC, TOST equivalence testing with autocorrelation-robust errors),
+- **GUM Supplement 1 Monte Carlo uncertainty propagation** with a Pareto budget,
+- **emissivity/reflected-temperature sensitivity** analysis.
+
+Everything reproduces from the raw data with the commands below; the test suite
+(108 tests) covers the core physics modules.
+
+## Companion publication
+
+> Abo Alzahab, N., Sulpizii, E., Cipollone, V., Serroni, S., Revel, G.M.
+> *Spatially resolved mean radiant temperature from a single low-cost infrared sensor:
+> Metrological validation, uncertainty quantification, and emissivity sensitivity.*
+> Measurement: Sensors (Elsevier), special issue "Extended Papers from IEEE
+> MetroInd4.0 & IoT 2026". Under review.
+>
+> Extends: *"Single-node low-cost IoT sensor to measure indoor environmental quality
 > with high spatial resolution"*, IEEE MetroInd4.0 & IoT 2026.
-
-Extended for the special issue **"Extended Papers from IEEE MetroInd4.0 & IoT 2026"**
-in *Measurement: Sensors* (Elsevier), adding Monte Carlo uncertainty quantification,
-emissivity sensitivity analysis, baseline benchmarking, and multi-model comfort
-evaluation.
 
 ---
 
