@@ -41,7 +41,7 @@ Everything reproduces from the raw data with the commands below; the test suite
 
 ## Project structure
 
-```
+```text
 ├── data/raw/           ir_frames.csv  station_data.xlsx  thermocouple.csv
 ├── data/processed/     (auto-generated .npz cache)
 ├── src/
@@ -124,6 +124,7 @@ python main.py --load-npz       # reuse cache (skips MRT/PMV recomputation)
 ```
 
 **Expected runtime** on a laptop (Intel i7):
+
 - First run: ~15-30 min (view-factor pre-computation for 35×62×2 grid)
 - With `--load-npz`: under 30 s
 
@@ -179,7 +180,7 @@ and position sensitivity (`test_sensitivity.py`), baseline estimators
 Three raw data files, timestamp-aligned to **669 paired hourly observations**:
 
 | File | Content | Rows |
-|---|---|---|
+| --- | --- | --- |
 | `data/raw/ir_frames.csv` | MLX90640 thermal frames: 32 × 24 pixel temperatures per frame, °C | 670 |
 | `data/raw/station_data.xlsx` | HD32.1 microclimate reference station: air temperature, globe temperature, RH, air velocity, on-board PMV/PPD, plus five wall-surface thermocouple channels (Tmw1-Tmw5) and the computed radiant temperature | 669 aligned |
 | `data/raw/thermocouple.csv` | Independent two-channel rear-wall thermocouple logger (15-min sampling) | 670 |
