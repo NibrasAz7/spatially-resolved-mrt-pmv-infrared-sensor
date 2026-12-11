@@ -56,3 +56,6 @@ data/processed/results.npz
 # outputs/figures/*.eps
 # outputs/uncertainty/*.png
 # outputs/uncertainty/*.npz
+manuscript/
+ZENODO_GITHUB_CHECKLIST.md
+Journal_Extension_Results.md
