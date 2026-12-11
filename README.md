@@ -157,9 +157,6 @@ Headline analyses:
   maps**; the globe thermometer remains the best point-wise estimator
   (RMSE 0.162 vs 0.234).
 
-See [`Journal_Extension_Results_Aligned.md`](Journal_Extension_Results_Aligned.md)
-for a full registry of generated figures, tables, and their interpretation.
-
 ---
 
 ## Run the tests
