@@ -1,4 +1,4 @@
-﻿# MRT Paper Replication — Journal Extension for *Measurement: Sensors*
+# MRT Paper Replication — Journal Extension for *Measurement: Sensors*
 
 Full Python replication and extension of:
 
@@ -209,11 +209,39 @@ python run_multimodel.py --load-npz --posture seated --t-rm 19
 
 See [`Journal_Extension_Results.md`](Journal_Extension_Results.md) for a full registry of generated figures, tables, and their interpretation.
 
-**Headlines:**
-- Expanded uncertainty **U(PMV) ≈ ±0.25** (k=2, ~95 % CI) at room centre.
-- **Sensor bias + clothing insulation** dominate (>80 % of variance).
-- Nominal emissivity correction **increases** MBE by ~20 % — over-correction effect.
-- Optimal reflected temperature **T_ref ≈ 33.5 °C** (not 22 °C), indicating blackbody-cavity behaviour.
-- **Plane radiant (front+rear)** baseline beats full raycasting at centre (RMSE 0.173 vs. 0.195) — but only the camera method provides spatial maps.
-- **100 % of grid points** inside adaptive comfort zone (Cat. II, T_rm = 19 °C).
-- Sensor position robust: even **1.15 m lateral offset** changes PMV by < 0.01 on average.
+**Headlines (final aligned pipeline, 669 frames):**
+- Standing calibrated model statistically **equivalent to the reference within ±0.10 PMV** (TOST; robust under Newey–West HAC standard errors).
+- Expanded uncertainty **U(PMV) ≈ ±0.29** mean / ±0.34 max (k = 2, worst-case datasheet sensor-bias bound ±1.5 °C).
+- **Sensor bias (61 %) + clothing insulation (27 %)** dominate the variance budget (87.6 % combined).
+- Direct MRT validation: camera tracks radiative dynamics (CCC = 0.81) with a disclosed systematic warm bias of **≈ +1.5 K**.
+- Nominal emissivity correction (T_ref = 22 °C) **degrades** agreement (+18 % RMSE) — the enclosure behaves quasi-blackbody.
+- Effective reflected temperature **T_ref = 43 °C** (a virtual calibration parameter, not a physical temperature) generalises to held-out data (validation RMSE 0.162 vs 0.241 uncorrected).
+- Only the full raycasting pipeline reconstructs **spatially continuous comfort maps** over the 35 × 62 grid; the globe thermometer remains the best point-wise estimator (RMSE 0.162 vs 0.234).
+
+---
+
+## Data
+
+| File | Content | Rows |
+|---|---|---|
+| `data/raw/ir_frames.csv` | MLX90640 raw frames, 32 × 24 pixel temperatures per frame | 670 |
+| `data/raw/station_data.xlsx` | Microclimate reference station (globe-derived PMV, air temperature, RH, air velocity) | 669 aligned |
+| `data/raw/thermocouple.csv` | Thermocouple surface temperatures on 5 room surfaces | 670 |
+
+Timestamp alignment yields **669 paired hourly observations** used throughout the analysis. Raw files are immutable; all derived products are written to `outputs/` and `data/processed/`.
+
+## Citing this work
+
+If you use this code or dataset, please cite the companion paper:
+
+> Abo Alzahab, N., Sulpizii, E., Cipollone, V., Serroni, S., Revel, G.M.
+> *Spatially resolved mean radiant temperature from a single low-cost infrared sensor:
+> Metrological validation, uncertainty quantification, and emissivity sensitivity.*
+> Measurement: Sensors (Elsevier), special issue "Extended Papers from IEEE MetroInd4.0 & IoT 2026". Under review.
+
+A Zenodo DOI for this repository will be added here once archiving is complete.
+
+## License
+
+Code is released under the **MIT License** (see `LICENSE`). The experimental dataset
+in `data/raw/` is released under **CC-BY-4.0**: you may share and adapt it with attribution.
